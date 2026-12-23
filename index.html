@@ -1,0 +1,2307 @@
+<!-- ============================================================
+DEVOIR FAIT PAR :
+KAMGAING KOUDJOU ARNOLD ULRICH 
+============================================================= -->
+
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1"
+    >
+
+    <title>Recherche de logements au Canada</title>
+
+    <link rel="stylesheet" href="/public/style.css">
+</head>
+
+<body>
+
+<main class="conteneur">
+
+    <!-- ======================================================
+         EN-TÊTE
+    ======================================================= -->
+
+    <header class="entete">
+
+        <h1>Recherche de logements au Canada</h1>
+
+        <div class="navigation">
+
+            <a
+                class="action"
+                href="/public/creer-annonce.html"
+            >
+                Créer une annonce
+            </a>
+
+            <button
+                type="button"
+                id="ouvrir-modeles"
+                class="bouton-modeles"
+            >
+                Modèles de prédiction
+            </button>
+
+        </div>
+
+    </header>
+
+    <!-- ======================================================
+         FORMULAIRE DE RECHERCHE
+    ======================================================= -->
+
+    <form id="formulaire-recherche" class="recherche">
+
+        <div class="champ-recherche">
+
+            <label for="recherche">
+                Quel logement cherches-tu ?
+            </label>
+
+            <input
+                id="recherche"
+                name="texte"
+                type="search"
+                placeholder="Ex. Appartement de deux chambres à Montréal"
+                required
+            >
+
+        </div>
+
+        <div class="champ-province">
+
+            <label for="province">
+                Province ou territoire
+            </label>
+
+            <select id="province" name="province">
+
+                <option value="">
+                    Tout le Canada
+                </option>
+
+            </select>
+
+        </div>
+
+        <button
+            type="submit"
+            id="bouton-recherche"
+            class="bouton-recherche"
+        >
+            Rechercher
+        </button>
+
+    </form>
+
+    <p id="disponibilite" role="status">
+        Vérification de la recherche vectorielle...
+    </p>
+
+    <p id="message-provinces" class="erreur" hidden></p>
+
+    <a id="retour" href="/" hidden>
+        ← Retour à l’accueil
+    </a>
+
+    <!-- ======================================================
+         RÉSULTATS
+    ======================================================= -->
+
+    <section class="resultats">
+
+        <h2 id="titre-resultats">
+            Logements disponibles
+        </h2>
+
+        <p id="etat" role="status"></p>
+
+        <button
+            type="button"
+            id="relancer"
+            hidden
+        >
+            Actualiser les résultats
+        </button>
+
+        <ul id="liste-logements"></ul>
+
+    </section>
+
+</main>
+
+
+<!-- ==========================================================
+     FICHE DÉTAILLÉE DU LOGEMENT
+=========================================================== -->
+
+<dialog id="fiche" aria-labelledby="titre-fiche">
+
+    <h2 id="titre-fiche">
+        Fiche du logement
+    </h2>
+
+    <dl id="champs-fiche"></dl>
+
+    <p id="score-fiche" class="score"></p>
+
+    <p id="message-fiche" role="status"></p>
+
+    <div id="actions-fiche" class="actions">
+
+        <button type="button" id="modifier">
+            Modifier
+        </button>
+
+        <button
+            type="button"
+            id="supprimer"
+            class="danger"
+        >
+            Supprimer
+        </button>
+
+    </div>
+
+
+    <!-- FORMULAIRE DE MODIFICATION -->
+
+    <form id="formulaire-modification" hidden>
+
+        <h3>Modifier le logement</h3>
+
+        <label>
+            Prix mensuel ($)
+
+            <input
+                name="price"
+                type="number"
+                min="0.01"
+                step="0.01"
+            >
+        </label>
+
+        <label>
+            Type de logement
+
+            <input
+                name="type"
+                type="text"
+            >
+        </label>
+
+        <label>
+            Ville
+
+            <input
+                name="city"
+                type="text"
+            >
+        </label>
+
+        <label>
+            Nombre de chambres (0 pour un studio)
+
+            <input
+                name="beds"
+                type="number"
+                min="0"
+                step="1"
+            >
+        </label>
+
+        <label>
+            Nombre de salles de bains
+
+            <input
+                name="baths"
+                type="number"
+                min="0"
+                step="any"
+            >
+        </label>
+
+        <div class="actions">
+
+            <button type="submit" id="enregistrer">
+                Enregistrer les modifications
+            </button>
+
+            <button type="button" id="annuler-modification">
+                Annuler
+            </button>
+
+        </div>
+
+    </form>
+
+
+    <!-- CONFIRMATION DE SUPPRESSION -->
+
+    <div id="confirmation-suppression" hidden>
+
+        <p id="texte-suppression"></p>
+
+        <div class="actions">
+
+            <button
+                type="button"
+                id="confirmer"
+                class="danger"
+            >
+                Confirmer la suppression
+            </button>
+
+            <button type="button" id="annuler-suppression">
+                Annuler
+            </button>
+
+        </div>
+
+    </div>
+
+    <button
+        type="button"
+        id="fermer-fiche"
+        class="retour-fiche"
+    >
+        Retour aux résultats
+    </button>
+
+</dialog>
+
+
+<!-- ==========================================================
+     FENÊTRE DES MODÈLES DE PRÉDICTION
+=========================================================== -->
+
+<dialog
+    id="fenetre-modeles"
+    aria-labelledby="titre-modeles"
+>
+
+    <div class="entete-modeles">
+
+        <div>
+
+            <h2 id="titre-modeles">
+                Modèles de prédiction des loyers
+            </h2>
+
+            <p class="sous-titre">
+                Apprentissage automatique et analyse
+                des performances
+            </p>
+
+        </div>
+
+        <button
+            type="button"
+            id="fermer-modeles"
+            aria-label="Fermer"
+        >
+            ×
+        </button>
+
+    </div>
+
+
+    <!-- ONGLETS -->
+
+    <div
+        class="onglets"
+        role="tablist"
+        aria-label="Présentation des modèles"
+    >
+
+        <button
+            type="button"
+            class="onglet actif"
+            id="onglet-algorithmes"
+            role="tab"
+            aria-selected="true"
+            aria-controls="algorithmes"
+            data-onglet="algorithmes"
+        >
+            Algorithmes
+        </button>
+
+        <button
+            type="button"
+            class="onglet"
+            id="onglet-comparaison"
+            role="tab"
+            aria-selected="false"
+            aria-controls="comparaison"
+            data-onglet="comparaison"
+            tabindex="-1"
+        >
+            Comparaison
+        </button>
+
+        <button
+            type="button"
+            class="onglet"
+            id="onglet-graphiques"
+            role="tab"
+            aria-selected="false"
+            aria-controls="graphiques"
+            data-onglet="graphiques"
+            tabindex="-1"
+        >
+            Graphiques
+        </button>
+
+    </div>
+
+
+    <div class="contenu-modeles">
+
+
+        <!-- ==================================================
+             ONGLET 1 : ALGORITHMES
+        =================================================== -->
+
+        <section
+            id="algorithmes"
+            class="section-onglet"
+            role="tabpanel"
+            aria-labelledby="onglet-algorithmes"
+        >
+
+            <h3>Objectif de la prédiction</h3>
+
+            <p>
+                Notre objectif est de prédire le loyer mensuel
+                d’un logement au Canada à partir de cinq
+                caractéristiques.
+            </p>
+
+            <div class="caracteristiques">
+
+                <span>Type de logement</span>
+                <span>Ville</span>
+                <span>Province</span>
+                <span>Chambres</span>
+                <span>Salles de bains</span>
+
+            </div>
+
+            <div class="statistiques">
+
+                <div>
+                    <strong>17 891</strong>
+                    <span>Entraînement</span>
+                </div>
+
+                <div>
+                    <strong>3 879</strong>
+                    <span>Validation</span>
+                </div>
+
+                <div>
+                    <strong>3 774</strong>
+                    <span>Test</span>
+                </div>
+
+                <div>
+                    <strong>270</strong>
+                    <span>Variables préparées</span>
+                </div>
+
+            </div>
+
+
+            <!-- RANDOM FOREST -->
+
+            <details class="algorithme" open>
+
+                <summary>
+                    1. Random Forest — Forêt aléatoire
+                </summary>
+
+                <div class="description-algorithme">
+
+                    <h4>Définition</h4>
+
+                    <p>
+                        Random Forest est un algorithme
+                        d’apprentissage supervisé qui combine
+                        plusieurs arbres de décision afin
+                        d’effectuer une prédiction.
+                    </p>
+
+                    <p>
+                        Chaque arbre produit une estimation du
+                        loyer. La moyenne des prédictions de
+                        tous les arbres représente la prédiction
+                        finale.
+                    </p>
+
+                    <h4>Formule mathématique</h4>
+
+                    <div class="formule">
+
+                        <math display="block">
+
+                            <mrow>
+
+                                <mover>
+                                    <mi>y</mi>
+                                    <mo>^</mo>
+                                </mover>
+
+                                <mo>=</mo>
+
+                                <mfrac>
+                                    <mn>1</mn>
+                                    <mi>T</mi>
+                                </mfrac>
+
+                                <munderover>
+
+                                    <mo>∑</mo>
+
+                                    <mrow>
+                                        <mi>t</mi>
+                                        <mo>=</mo>
+                                        <mn>1</mn>
+                                    </mrow>
+
+                                    <mi>T</mi>
+
+                                </munderover>
+
+                                <msub>
+                                    <mi>h</mi>
+                                    <mi>t</mi>
+                                </msub>
+
+                                <mo>(</mo>
+                                <mi>x</mi>
+                                <mo>)</mo>
+
+                            </mrow>
+
+                        </math>
+
+                    </div>
+
+                    <h4>Signification des paramètres</h4>
+
+                    <ul>
+
+                        <li>
+                            <strong>x</strong> représente les
+                            caractéristiques du logement.
+                        </li>
+
+                        <li>
+                            <strong>T</strong> représente le
+                            nombre total d’arbres.
+                        </li>
+
+                        <li>
+                            <strong>hₜ(x)</strong> représente
+                            la prédiction d’un arbre.
+                        </li>
+
+                        <li>
+                            <strong>ŷ</strong> représente le
+                            loyer mensuel prédit.
+                        </li>
+
+                    </ul>
+
+                    <h4>Configuration retenue</h4>
+
+                    <ul>
+                        <li>Modèle : RandomForestRegressor</li>
+                        <li>Nombre d’arbres : 100</li>
+                        <li>Profondeur maximale : 20</li>
+                        <li>MAE de validation : 352,81 $</li>
+                        <li>MAE de test : 382,08 $</li>
+                    </ul>
+
+                </div>
+
+            </details>
+
+
+            <!-- XGBOOST -->
+
+            <details class="algorithme">
+
+                <summary>
+                    2. XGBoost — Gradient Boosting
+                </summary>
+
+                <div class="description-algorithme">
+
+                    <h4>Définition</h4>
+
+                    <p>
+                        XGBoost est un algorithme d’apprentissage
+                        supervisé qui construit successivement
+                        des arbres de décision.
+                    </p>
+
+                    <p>
+                        Chaque nouvel arbre apprend à corriger
+                        les erreurs du modèle précédent en
+                        utilisant les dérivées de la fonction
+                        de perte.
+                    </p>
+
+                    <h4>Formule mathématique</h4>
+
+                    <div class="formule">
+
+                        <math display="block">
+
+                            <mrow>
+
+                                <msup>
+
+                                    <mover>
+                                        <mi>y</mi>
+                                        <mo>^</mo>
+                                    </mover>
+
+                                    <mrow>
+                                        <mo>(</mo>
+                                        <mi>t</mi>
+                                        <mo>)</mo>
+                                    </mrow>
+
+                                </msup>
+
+                                <mo>=</mo>
+
+                                <msup>
+
+                                    <mover>
+                                        <mi>y</mi>
+                                        <mo>^</mo>
+                                    </mover>
+
+                                    <mrow>
+                                        <mo>(</mo>
+                                        <mi>t</mi>
+                                        <mo>−</mo>
+                                        <mn>1</mn>
+                                        <mo>)</mo>
+                                    </mrow>
+
+                                </msup>
+
+                                <mo>+</mo>
+
+                                <mi>η</mi>
+
+                                <msub>
+                                    <mi>f</mi>
+                                    <mi>t</mi>
+                                </msub>
+
+                                <mo>(</mo>
+                                <mi>x</mi>
+                                <mo>)</mo>
+
+                            </mrow>
+
+                        </math>
+
+                    </div>
+
+                    <h4>Signification des paramètres</h4>
+
+                    <ul>
+
+                        <li>
+                            <strong>ŷ⁽ᵗ⁾</strong> représente
+                            la nouvelle prédiction.
+                        </li>
+
+                        <li>
+                            <strong>ŷ⁽ᵗ⁻¹⁾</strong> représente
+                            la prédiction précédente.
+                        </li>
+
+                        <li>
+                            <strong>η</strong> représente
+                            le taux d’apprentissage.
+                        </li>
+
+                        <li>
+                            <strong>fₜ(x)</strong> représente
+                            la contribution du nouvel arbre.
+                        </li>
+
+                    </ul>
+
+                    <h4>Configuration retenue</h4>
+
+                    <ul>
+                        <li>Modèle : XGBRegressor</li>
+                        <li>Nombre d’arbres : 200</li>
+                        <li>Profondeur maximale : 6</li>
+                        <li>Taux d’apprentissage : 0,1</li>
+                        <li>MAE de validation : 346,52 $</li>
+                        <li>MAE de test : 363,37 $</li>
+                    </ul>
+
+                </div>
+
+            </details>
+
+
+            <!-- RÉSEAU DE NEURONES -->
+
+            <details class="algorithme">
+
+                <summary>
+                    3. MLP — Réseau de neurones
+                </summary>
+
+                <div class="description-algorithme">
+
+                    <h4>Définition</h4>
+
+                    <p>
+                        Le perceptron multicouche, appelé MLP,
+                        est un réseau de neurones artificiels
+                        composé d’une couche d’entrée, de
+                        couches cachées et d’une couche
+                        de sortie.
+                    </p>
+
+                    <p>
+                        Le réseau apprend progressivement les
+                        relations entre les caractéristiques
+                        des logements et leurs loyers en
+                        ajustant ses poids et ses biais.
+                    </p>
+
+                    <h4>Formule mathématique d’un neurone caché</h4>
+
+                    <div class="formule">
+
+                        <math display="block">
+
+                            <mrow>
+
+                                <mi>a</mi>
+
+                                <mo>=</mo>
+
+                                <mi>σ</mi>
+
+                                <mo>(</mo>
+
+                                <munderover>
+
+                                    <mo>∑</mo>
+
+                                    <mrow>
+                                        <mi>i</mi>
+                                        <mo>=</mo>
+                                        <mn>1</mn>
+                                    </mrow>
+
+                                    <mi>n</mi>
+
+                                </munderover>
+
+                                <msub>
+                                    <mi>w</mi>
+                                    <mi>i</mi>
+                                </msub>
+
+                                <msub>
+                                    <mi>x</mi>
+                                    <mi>i</mi>
+                                </msub>
+
+                                <mo>+</mo>
+
+                                <mi>b</mi>
+
+                                <mo>)</mo>
+
+                            </mrow>
+
+                        </math>
+
+                    </div>
+
+                    <h4>Signification des paramètres</h4>
+
+                    <ul>
+
+                        <li>
+                            <strong>xᵢ</strong> représente
+                            une valeur d’entrée.
+                        </li>
+
+                        <li>
+                            <strong>wᵢ</strong> représente
+                            le poids associé à cette entrée.
+                        </li>
+
+                        <li>
+                            <strong>b</strong> représente
+                            le biais du neurone.
+                        </li>
+
+                        <li>
+                            <strong>σ</strong> représente
+                            la fonction d’activation ReLU.
+                        </li>
+
+                        <li>
+                            <strong>a</strong> représente
+                            la sortie du neurone caché.
+                        </li>
+
+                    </ul>
+
+                    <h4>Fonction d’activation ReLU</h4>
+
+                    <div class="formule">
+                        ReLU(z) = max(0, z)
+                    </div>
+
+                    <p>
+                        Cette fonction conserve les valeurs
+                        positives et remplace les valeurs
+                        négatives par zéro.
+                    </p>
+
+                    <h4>Architecture retenue</h4>
+
+                    <div class="architecture">
+
+                        <div>
+                            <strong>270</strong>
+                            <span>Entrées</span>
+                        </div>
+
+                        <span class="fleche">→</span>
+
+                        <div>
+                            <strong>64</strong>
+                            <span>Couche 1</span>
+                        </div>
+
+                        <span class="fleche">→</span>
+
+                        <div>
+                            <strong>32</strong>
+                            <span>Couche 2</span>
+                        </div>
+
+                        <span class="fleche">→</span>
+
+                        <div>
+                            <strong>1</strong>
+                            <span>Sortie</span>
+                        </div>
+
+                    </div>
+
+                    <p>
+                        La couche de sortie utilise une
+                        activation linéaire pour produire
+                        une estimation du loyer standardisé.
+                        La transformation inverse permet
+                        ensuite de retrouver le montant
+                        en dollars.
+                    </p>
+
+                    <h4>Configuration retenue</h4>
+
+                    <ul>
+                        <li>Modèle : MLPRegressor</li>
+                        <li>Architecture : (64, 32)</li>
+                        <li>Activation : ReLU</li>
+                        <li>Optimiseur : Adam</li>
+                        <li>Taux d’apprentissage : 0,001</li>
+                        <li>Maximum de 300 époques</li>
+                        <li>MAE finale de validation : 339,39 $</li>
+                        <li>MAE de test : 371,46 $</li>
+                    </ul>
+
+                </div>
+
+            </details>
+
+        </section>
+
+
+        <!-- ==================================================
+             ONGLET 2 : COMPARAISON
+        =================================================== -->
+
+        <section
+            id="comparaison"
+            class="section-onglet"
+            role="tabpanel"
+            aria-labelledby="onglet-comparaison"
+            hidden
+        >
+
+            <h3>Comparaison des modèles</h3>
+
+            <p>
+                Les trois modèles ont été évalués sur les
+                mêmes ensembles de validation et de test.
+            </p>
+
+            <h4>Résultats de validation</h4>
+
+            <div class="tableau-conteneur">
+
+                <table class="tableau-modeles">
+
+                    <thead>
+
+                        <tr>
+                            <th>Modèle</th>
+                            <th>Configuration</th>
+                            <th>MAE</th>
+                        </tr>
+
+                    </thead>
+
+                    <tbody>
+
+                        <tr>
+                            <td>Random Forest</td>
+                            <td>Profondeur 10</td>
+                            <td>363,92 $</td>
+                        </tr>
+
+                        <tr>
+                            <td>Random Forest</td>
+                            <td>Profondeur 20</td>
+                            <td>352,81 $</td>
+                        </tr>
+
+                        <tr>
+                            <td>XGBoost</td>
+                            <td>Profondeur 3</td>
+                            <td>355,85 $</td>
+                        </tr>
+
+                        <tr>
+                            <td>XGBoost</td>
+                            <td>Profondeur 6</td>
+                            <td>346,52 $</td>
+                        </tr>
+
+                        <tr>
+                            <td>MLP</td>
+                            <td>(32, 16)</td>
+                            <td>343,86 $</td>
+                        </tr>
+
+                        <tr class="meilleur">
+
+                            <td>MLP</td>
+                            <td>(64, 32)</td>
+                            <td>339,39 $</td>
+
+                        </tr>
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+            <h4>Résultats sur les 3 774 annonces de test</h4>
+
+            <div class="tableau-conteneur">
+
+                <table class="tableau-modeles">
+
+                    <thead>
+
+                        <tr>
+                            <th>Modèle</th>
+                            <th>MAE</th>
+                            <th>RMSE</th>
+                            <th>Gain de MAE</th>
+                        </tr>
+
+                    </thead>
+
+                    <tbody>
+
+                        <tr>
+                            <td>Référence médiane</td>
+                            <td>691,87 $</td>
+                            <td>—</td>
+                            <td>0,00 $</td>
+                        </tr>
+
+                        <tr>
+                            <td>Random Forest</td>
+                            <td>382,08 $</td>
+                            <td>982,41 $</td>
+                            <td>309,79 $</td>
+                        </tr>
+
+                        <tr class="meilleur">
+                            <td>XGBoost</td>
+                            <td>363,37 $</td>
+                            <td>959,45 $</td>
+                            <td>328,51 $</td>
+                        </tr>
+
+                        <tr>
+                            <td>MLP</td>
+                            <td>371,46 $</td>
+                            <td>964,70 $</td>
+                            <td>320,42 $</td>
+                        </tr>
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+
+            <div class="interpretation">
+
+                <h4>MAE — Erreur absolue moyenne</h4>
+
+                <p>
+                    La MAE mesure la moyenne des écarts
+                    absolus entre les loyers réels et les
+                    loyers prédits.
+                </p>
+
+                <div class="formule">
+                    MAE = (1/n) × Σ |yᵢ − ŷᵢ|
+                </div>
+
+                <h4>RMSE — Racine de l’erreur quadratique moyenne</h4>
+
+                <p>
+                    La RMSE donne davantage d’importance
+                    aux erreurs de prédiction importantes.
+                </p>
+
+                <div class="formule">
+                    RMSE = √[(1/n) × Σ (yᵢ − ŷᵢ)²]
+                </div>
+
+                <h4>Gain de précision</h4>
+
+                <p>
+                    Le modèle de référence prédit le même
+                    loyer médian de 2 045 $ pour toutes
+                    les annonces.
+                </p>
+
+                <div class="formule">
+                    Gain = MAE référence − MAE modèle
+                </div>
+
+                <h4>Conclusion</h4>
+
+                <p>
+                    Le réseau de neurones obtient la plus
+                    faible erreur finale de validation.
+                    XGBoost obtient les plus faibles MAE
+                    et RMSE observées sur le test.
+                </p>
+
+                <p>
+                    L’écart de MAE entre XGBoost et le MLP
+                    est de 8,09 $. Toutefois, l’intervalle
+                    de confiance de leur différence contient
+                    zéro. Les résultats ne permettent donc
+                    pas de conclure à une supériorité
+                    statistiquement significative de l’un
+                    sur l’autre au seuil de 5 %.
+                </p>
+
+            </div>
+
+        </section>
+
+
+        <!-- ==================================================
+             ONGLET 3 : GRAPHIQUES
+        =================================================== -->
+
+        <section
+            id="graphiques"
+            class="section-onglet"
+            role="tabpanel"
+            aria-labelledby="onglet-graphiques"
+            hidden
+        >
+
+            <h3>Analyse graphique des performances</h3>
+
+            <p>
+                Les graphiques suivants présentent les
+                performances des modèles et l’évolution
+                de l’apprentissage du réseau de neurones.
+            </p>
+
+
+            <!-- GRAPHIQUE 1 -->
+
+            <article class="graphique">
+
+                <h3>
+                    1. Comparaison des erreurs de prédiction
+                </h3>
+
+                <img
+                    src="/public/graphique_erreurs.png"
+                    alt="Comparaison des MAE et RMSE des trois modèles"
+                >
+
+                <div class="interpretation">
+
+                    <h4>Comment lire ce graphique ?</h4>
+
+                    <ul>
+
+                        <li>
+                            <strong>Barres vertes :</strong>
+                            erreur absolue moyenne (MAE).
+                        </li>
+
+                        <li>
+                            <strong>Barres bleues :</strong>
+                            racine de l’erreur quadratique
+                            moyenne (RMSE).
+                        </li>
+
+                    </ul>
+
+                    <h4>Interprétation</h4>
+
+                    <p>
+                        XGBoost obtient les plus faibles
+                        erreurs sur les données de test,
+                        avec une MAE de 363,37 $ et une
+                        RMSE de 959,45 $.
+                    </p>
+
+                    <p>
+                        La différence importante entre la
+                        MAE et la RMSE suggère la présence
+                        de certaines erreurs de prédiction
+                        particulièrement élevées.
+                    </p>
+
+                </div>
+
+                <a
+                    class="agrandir"
+                    href="/public/graphique_erreurs.png"
+                    target="_blank"
+                    rel="noopener"
+                >
+                    Agrandir le graphique
+                </a>
+
+            </article>
+
+
+            <!-- GRAPHIQUE 2 -->
+
+            <article class="graphique">
+
+                <h3>
+                    2. Gains de précision et intervalles de confiance
+                </h3>
+
+                <img
+                    src="/public/graphique_gains_modeles.png"
+                    alt="Gains de MAE et intervalles de confiance à 95 %"
+                >
+
+                <div class="interpretation">
+
+                    <h4>Comment lire ce graphique ?</h4>
+
+                    <ul>
+
+                        <li>
+                            <strong>Barres vertes :</strong>
+                            réduction de la MAE par rapport
+                            au modèle de référence.
+                        </li>
+
+                        <li>
+                            <strong>Points :</strong>
+                            gains observés sur les données
+                            de test.
+                        </li>
+
+                        <li>
+                            <strong>Traits horizontaux :</strong>
+                            intervalles de confiance à 95 %.
+                        </li>
+
+                        <li>
+                            <strong>Trait vertical orange :</strong>
+                            seuil d’utilité retenu de 50 $.
+                        </li>
+
+                    </ul>
+
+                    <h4>Méthode Bootstrap</h4>
+
+                    <p>
+                        Les intervalles de confiance ont été
+                        estimés à partir de 5 000 tirages
+                        Bootstrap appariés sur les 1 336
+                        groupes RentFaster de l’ensemble
+                        de test.
+                    </p>
+
+                    <h4>Interprétation</h4>
+
+                    <p>
+                        Les trois modèles améliorent
+                        significativement la prédiction
+                        par rapport au loyer médian.
+                        Leurs intervalles de confiance sont
+                        entièrement supérieurs au seuil
+                        d’utilité de 50 $.
+                    </p>
+
+                </div>
+
+                <a
+                    class="agrandir"
+                    href="/public/graphique_gains_modeles.png"
+                    target="_blank"
+                    rel="noopener"
+                >
+                    Agrandir le graphique
+                </a>
+
+            </article>
+
+
+            <!-- GRAPHIQUE 3 : NOUVEAU GRAPHIQUE MLP -->
+
+            <article class="graphique" id="graphique-mlp">
+
+                <h3>
+                    3. Courbes d’apprentissage du réseau de neurones
+                </h3>
+
+                <p>
+                    Ce graphique présente l’évolution de la MAE
+                    du réseau de neurones possédant deux couches
+                    cachées de 64 et 32 neurones.
+                </p>
+
+                <img
+                    src="/public/courbes_mlp.png"
+                    alt="Évolution des erreurs d'entraînement et de validation du MLP"
+                >
+
+                <div class="statistiques statistiques-mlp">
+
+                    <div>
+
+                        <strong>24</strong>
+
+                        <span>
+                            Meilleure époque de validation
+                        </span>
+
+                    </div>
+
+                    <div>
+
+                        <strong>329,60 $</strong>
+
+                        <span>
+                            MAE minimale de validation
+                        </span>
+
+                    </div>
+
+                    <div>
+
+                        <strong>339,39 $</strong>
+
+                        <span>
+                            MAE finale de validation
+                        </span>
+
+                    </div>
+
+                    <div>
+
+                        <strong>371,46 $</strong>
+
+                        <span>
+                            MAE de test
+                        </span>
+
+                    </div>
+
+                </div>
+
+                <div class="interpretation">
+
+                    <h4>Comment lire ce graphique ?</h4>
+
+                    <ul>
+
+                        <li>
+                            <strong class="bleu">
+                                Courbe bleue :
+                            </strong>
+
+                            évolution de l’erreur sur les
+                            données d’entraînement.
+                        </li>
+
+                        <li>
+                            <strong class="orange">
+                                Courbe orange :
+                            </strong>
+
+                            évolution de l’erreur sur les
+                            données de validation.
+                        </li>
+
+                        <li>
+                            <strong class="vert">
+                                Point vert :
+                            </strong>
+
+                            minimum de validation obtenu
+                            à l’époque 24.
+                        </li>
+
+                        <li>
+                            <strong>Époque :</strong>
+                            un passage complet sur les
+                            données d’entraînement.
+                        </li>
+
+                    </ul>
+
+                    <h4>Phase d’apprentissage</h4>
+
+                    <p>
+                        Durant les premières époques,
+                        les erreurs d’entraînement et de
+                        validation diminuent rapidement.
+                        Le réseau apprend progressivement
+                        les relations entre les caractéristiques
+                        des logements et leurs loyers.
+                    </p>
+
+                    <h4>Meilleure performance de validation</h4>
+
+                    <p>
+                        À l’époque 24, le réseau atteint
+                        sa plus faible MAE de validation,
+                        soit 329,60 $.
+                    </p>
+
+                    <h4>Surapprentissage</h4>
+
+                    <p>
+                        Après cette époque, l’erreur
+                        d’entraînement continue globalement
+                        de diminuer tandis que l’erreur
+                        de validation fluctue autour de
+                        340 $.
+                    </p>
+
+                    <p>
+                        Ce comportement suggère un possible
+                        surapprentissage. Le réseau améliore
+                        ses prédictions sur les données
+                        d’entraînement sans obtenir
+                        d’amélioration durable sur les
+                        données de validation.
+                    </p>
+
+                    <h4>Amélioration envisageable</h4>
+
+                    <p>
+                        Une stratégie d’arrêt anticipé,
+                        appelée Early Stopping, pourrait
+                        permettre de conserver les poids
+                        correspondant à la meilleure
+                        performance de validation.
+                    </p>
+
+                    <p>
+                        Dans notre expérimentation actuelle,
+                        les poids conservés sont ceux de
+                        la fin de l’entraînement.
+                    </p>
+
+                </div>
+
+                <a
+                    class="agrandir"
+                    href="/public/courbes_mlp.png"
+                    target="_blank"
+                    rel="noopener"
+                >
+                    Agrandir le graphique
+                </a>
+
+            </article>
+
+        </section>
+
+    </div>
+
+
+    <div class="pied-modeles">
+
+        <button type="button" id="retour-modeles">
+            Retour au site
+        </button>
+
+    </div>
+
+</dialog>
+
+
+<!-- ==========================================================
+     JAVASCRIPT
+=========================================================== -->
+
+<script>
+
+    const el = id => document.getElementById(id);
+
+    const formulaire = el("formulaire-recherche");
+    const recherche = el("recherche");
+    const province = el("province");
+    const liste = el("liste-logements");
+
+    const fiche = el("fiche");
+    const formulaireModification = el("formulaire-modification");
+
+    const fenetreModeles = el("fenetre-modeles");
+
+    let annonceActuelle = null;
+    let rechercheActuelle = null;
+    let numeroRecherche = 0;
+    let operationEnCours = false;
+
+    const formatPrix = new Intl.NumberFormat("fr-CA", {
+        style: "currency",
+        currency: "CAD",
+        maximumFractionDigits: 2
+    });
+
+    const formatScore = new Intl.NumberFormat("fr-CA", {
+        minimumFractionDigits: 4,
+        maximumFractionDigits: 4
+    });
+
+
+    // ========================================================
+    // COMMUNICATION AVEC LE SERVEUR
+    // ========================================================
+
+    async function api(url, options = {}) {
+
+        const reponse = await fetch(url, options);
+
+        const donnees = await reponse.json();
+
+        if (!reponse.ok) {
+
+            throw new Error(
+                donnees.message || "Opération impossible."
+            );
+
+        }
+
+        return donnees;
+    }
+
+
+    function requeteJson(methode, corps) {
+
+        return {
+            method: methode,
+
+            headers: {
+                "Content-Type": "application/json"
+            },
+
+            body: JSON.stringify(corps)
+        };
+
+    }
+
+
+    // ========================================================
+    // FORMATAGE
+    // ========================================================
+
+    function valeur(contenu) {
+
+        if (
+            contenu === null ||
+            contenu === undefined ||
+            contenu === ""
+        ) {
+            return "Non renseigné";
+        }
+
+        return String(contenu);
+    }
+
+
+    function prix(annonce) {
+
+        const montant = Number(annonce.price);
+
+        if (
+            annonce.price === null ||
+            annonce.price === undefined ||
+            annonce.price === "" ||
+            !Number.isFinite(montant)
+        ) {
+            return "Non renseigné";
+        }
+
+        return formatPrix.format(montant);
+    }
+
+
+    function nombreChambres(val) {
+
+        if (val === null || val === undefined) {
+            return null;
+        }
+
+        const contenu = String(val).trim();
+
+        if (/studio|bachelor/i.test(contenu)) {
+            return 0;
+        }
+
+        const correspondance = contenu.match(/\d+/);
+
+        return correspondance
+            ? Number(correspondance[0])
+            : null;
+    }
+
+
+    function chambres(annonce) {
+
+        const nombre = nombreChambres(annonce.beds);
+
+        if (nombre === 0) {
+            return "Studio";
+        }
+
+        return nombre === null
+            ? valeur(annonce.beds)
+            : String(nombre);
+    }
+
+
+    function score(annonce) {
+
+        return typeof annonce.score === "number"
+            ? formatScore.format(annonce.score)
+            : "Non renseigné";
+    }
+
+
+    function creerElement(balise, texte) {
+
+        const element = document.createElement(balise);
+
+        element.textContent = texte;
+
+        return element;
+    }
+
+
+    function ajouterChamp(conteneur, nom, contenu) {
+
+        const titre = creerElement("dt", nom);
+        const description = creerElement("dd", contenu);
+
+        conteneur.append(titre, description);
+    }
+
+
+    // ========================================================
+    // AFFICHAGE DES LOGEMENTS
+    // ========================================================
+
+    function creerCarte(annonce) {
+
+        const carte = document.createElement("li");
+
+        carte.className = "carte-logement";
+
+        const montant = creerElement("h3", prix(annonce));
+
+        const localisation = creerElement(
+            "p",
+            `${valeur(annonce.type)} à ${valeur(annonce.city)}`
+        );
+
+        const infos = document.createElement("dl");
+
+        ajouterChamp(
+            infos,
+            "Chambres",
+            chambres(annonce)
+        );
+
+        ajouterChamp(
+            infos,
+            "Salles de bains",
+            valeur(annonce.baths)
+        );
+
+        const similarite = creerElement(
+            "p",
+            `Score de similarité : ${score(annonce)}`
+        );
+
+        similarite.className = "score";
+
+        const bouton = creerElement(
+            "button",
+            "Voir la fiche"
+        );
+
+        bouton.type = "button";
+
+        bouton.addEventListener("click", () => {
+            ouvrirFiche(annonce);
+        });
+
+        carte.append(
+            montant,
+            localisation,
+            infos,
+            similarite,
+            bouton
+        );
+
+        return carte;
+    }
+
+
+    function afficherAnnonces(annonces) {
+
+        liste.replaceChildren();
+
+        if (annonces.length === 0) {
+
+            el("etat").textContent =
+                "Aucun logement ne correspond à votre recherche.";
+
+            return;
+        }
+
+        el("etat").textContent =
+            `${annonces.length} logement(s) affiché(s).`;
+
+        for (const annonce of annonces) {
+
+            liste.appendChild(creerCarte(annonce));
+
+        }
+    }
+
+
+    // ========================================================
+    // RECHERCHE VECTORIELLE
+    // ========================================================
+
+    async function rechercher(criteres) {
+
+        const numero = ++numeroRecherche;
+
+        rechercheActuelle = criteres;
+
+        recherche.value = criteres.texte;
+        province.value = criteres.province;
+
+        el("etat").textContent =
+            "Recherche vectorielle en cours...";
+
+        el("titre-resultats").textContent =
+            `Résultats pour « ${criteres.texte} »`;
+
+        el("retour").hidden = false;
+        el("relancer").hidden = true;
+
+        el("bouton-recherche").disabled = true;
+
+        liste.replaceChildren();
+
+        const parametres = new URLSearchParams({
+            texte: criteres.texte
+        });
+
+        if (criteres.province) {
+
+            parametres.set(
+                "province",
+                criteres.province
+            );
+
+        }
+
+        try {
+
+            const donnees = await api(
+                `/api/recherche?${parametres}`
+            );
+
+            if (numero !== numeroRecherche) {
+                return;
+            }
+
+            el("disponibilite").textContent =
+                "Recherche vectorielle disponible.";
+
+            afficherAnnonces(donnees.annonces);
+
+        } catch (erreur) {
+
+            if (numero !== numeroRecherche) {
+                return;
+            }
+
+            el("etat").textContent = erreur.message;
+
+            el("disponibilite").textContent =
+                "La recherche vectorielle a rencontré une erreur.";
+
+        } finally {
+
+            if (numero === numeroRecherche) {
+
+                el("bouton-recherche").disabled = false;
+
+            }
+
+        }
+    }
+
+
+    formulaire.addEventListener("submit", evenement => {
+
+        evenement.preventDefault();
+
+        const texte = recherche.value.trim();
+
+        if (!texte) {
+
+            el("etat").textContent =
+                "Veuillez saisir une recherche.";
+
+            return;
+        }
+
+        const criteres = {
+            texte: texte,
+            province: province.value
+        };
+
+        const parametres = new URLSearchParams(criteres);
+
+        history.pushState(
+            null,
+            "",
+            `/?${parametres}`
+        );
+
+        rechercher(criteres);
+    });
+
+
+    el("relancer").addEventListener("click", () => {
+
+        if (rechercheActuelle) {
+
+            rechercher(rechercheActuelle);
+
+        } else {
+
+            chargerAccueil();
+
+        }
+
+    });
+
+
+    async function chargerAccueil() {
+
+        const numero = ++numeroRecherche;
+
+        rechercheActuelle = null;
+
+        recherche.value = "";
+        province.value = "";
+
+        el("retour").hidden = true;
+        el("relancer").hidden = true;
+
+        el("bouton-recherche").disabled = false;
+
+        el("titre-resultats").textContent =
+            "Logements disponibles";
+
+        el("etat").textContent =
+            "Chargement des logements...";
+
+        liste.replaceChildren();
+
+        try {
+
+            const donnees = await api("/api/logements");
+
+            if (numero !== numeroRecherche) {
+                return;
+            }
+
+            afficherAnnonces(donnees.annonces);
+
+        } catch (erreur) {
+
+            if (numero === numeroRecherche) {
+
+                el("etat").textContent = erreur.message;
+
+            }
+
+        }
+    }
+
+
+    function lireAdresse() {
+
+        const params = new URLSearchParams(location.search);
+
+        const texte = (params.get("texte") || "").trim();
+
+        if (texte) {
+
+            return rechercher({
+                texte: texte,
+                province: params.get("province") || ""
+            });
+
+        }
+
+        return chargerAccueil();
+    }
+
+
+    window.addEventListener("popstate", lireAdresse);
+
+
+    // ========================================================
+    // FICHE DÉTAILLÉE
+    // ========================================================
+
+    function afficherFiche(annonce) {
+
+        const champs = el("champs-fiche");
+
+        champs.replaceChildren();
+
+        ajouterChamp(champs, "Prix", prix(annonce));
+
+        ajouterChamp(
+            champs,
+            "Type de logement",
+            valeur(annonce.type)
+        );
+
+        ajouterChamp(
+            champs,
+            "Ville",
+            valeur(annonce.city)
+        );
+
+        ajouterChamp(
+            champs,
+            "Province",
+            valeur(annonce.province)
+        );
+
+        ajouterChamp(
+            champs,
+            "Chambres",
+            chambres(annonce)
+        );
+
+        ajouterChamp(
+            champs,
+            "Salles de bains",
+            valeur(annonce.baths)
+        );
+
+        el("score-fiche").textContent =
+            `Score de similarité : ${score(annonce)}`;
+
+        el("score-fiche").hidden =
+            typeof annonce.score !== "number";
+    }
+
+
+    function ouvrirFiche(annonce) {
+
+        annonceActuelle = annonce;
+
+        el("message-fiche").textContent = "";
+
+        afficherFiche(annonce);
+
+        annulerOperation();
+
+        fiche.showModal();
+    }
+
+
+    function annulerOperation() {
+
+        formulaireModification.hidden = true;
+
+        el("confirmation-suppression").hidden = true;
+
+        el("actions-fiche").hidden = false;
+    }
+
+
+    el("fermer-fiche").addEventListener("click", () => {
+
+        if (!operationEnCours) {
+            fiche.close();
+        }
+
+    });
+
+
+    fiche.addEventListener("cancel", evenement => {
+
+        if (operationEnCours) {
+            evenement.preventDefault();
+        }
+
+    });
+
+
+    // ========================================================
+    // MODIFICATION DES CINQ CHAMPS
+    // ========================================================
+
+    el("modifier").addEventListener("click", () => {
+
+        el("message-fiche").textContent = "";
+
+        el("actions-fiche").hidden = true;
+
+        formulaireModification.hidden = false;
+
+        const champs = formulaireModification.querySelectorAll(
+            "input[name]"
+        );
+
+        for (const champ of champs) {
+
+            let contenu = annonceActuelle[champ.name];
+
+            if (champ.name === "beds") {
+
+                contenu = nombreChambres(contenu);
+
+            }
+
+            champ.value = contenu ?? "";
+
+            champ.dataset.initial = champ.value;
+        }
+
+        champs[0].focus();
+    });
+
+
+    el("annuler-modification").addEventListener(
+        "click",
+        annulerOperation
+    );
+
+
+    formulaireModification.addEventListener(
+        "submit",
+        async evenement => {
+
+            evenement.preventDefault();
+
+            if (operationEnCours) {
+                return;
+            }
+
+            const changements = {};
+
+            const champs =
+                formulaireModification.querySelectorAll(
+                    "input[name]"
+                );
+
+            for (const champ of champs) {
+
+                const contenu = champ.value.trim();
+
+                if (contenu !== champ.dataset.initial) {
+
+                    if (!contenu) {
+
+                        el("message-fiche").textContent =
+                            "Un champ modifié ne peut pas être vide.";
+
+                        return;
+                    }
+
+                    changements[champ.name] = contenu;
+                }
+            }
+
+            if (Object.keys(changements).length === 0) {
+
+                el("message-fiche").textContent =
+                    "Aucune modification détectée.";
+
+                return;
+            }
+
+            const annonce = annonceActuelle;
+
+            operationEnCours = true;
+
+            el("enregistrer").disabled = true;
+            el("annuler-modification").disabled = true;
+
+            el("message-fiche").textContent =
+                "Modification et recalcul du vecteur...";
+
+            try {
+
+                const resultat = await api(
+
+                    `/api/annonces/${encodeURIComponent(annonce._id)}`,
+
+                    requeteJson("PATCH", {
+
+                        avant: annonce,
+                        changements: changements
+
+                    })
+
+                );
+
+                Object.assign(
+                    annonce,
+                    resultat.changements
+                );
+
+                delete annonce.score;
+
+                afficherFiche(annonce);
+
+                annulerOperation();
+
+                el("message-fiche").textContent =
+                    `${resultat.message} ` +
+                    `Vecteur recalculé : ${resultat.dimensions} valeurs.`;
+
+                liste.replaceChildren();
+
+                el("etat").textContent =
+                    "Annonce modifiée. Actualisez les résultats " +
+                    "après la mise à jour de l’index vectoriel.";
+
+                el("relancer").hidden = false;
+
+            } catch (erreur) {
+
+                el("message-fiche").textContent =
+                    erreur.message;
+
+            } finally {
+
+                operationEnCours = false;
+
+                el("enregistrer").disabled = false;
+
+                el("annuler-modification").disabled = false;
+            }
+
+        }
+    );
+
+
+    // ========================================================
+    // SUPPRESSION
+    // ========================================================
+
+    el("supprimer").addEventListener("click", () => {
+
+        el("actions-fiche").hidden = true;
+
+        el("confirmation-suppression").hidden = false;
+
+        el("texte-suppression").textContent =
+            `Supprimer définitivement cette annonce ? ` +
+            `${valeur(annonceActuelle.type)} à ` +
+            `${valeur(annonceActuelle.city)}, ` +
+            `${prix(annonceActuelle)} par mois.`;
+
+    });
+
+
+    el("annuler-suppression").addEventListener(
+        "click",
+        annulerOperation
+    );
+
+
+    el("confirmer").addEventListener("click", async () => {
+
+        if (operationEnCours) {
+            return;
+        }
+
+        operationEnCours = true;
+
+        el("confirmer").disabled = true;
+        el("annuler-suppression").disabled = true;
+
+        try {
+
+            const id = annonceActuelle._id;
+
+            const resultat = await api(
+
+                `/api/annonces/${encodeURIComponent(id)}`,
+
+                requeteJson("DELETE", {
+                    confirmer: true
+                })
+
+            );
+
+            fiche.close();
+
+            liste.replaceChildren();
+
+            el("etat").textContent =
+                resultat.message +
+                " Actualisez les résultats.";
+
+            el("relancer").hidden = false;
+
+        } catch (erreur) {
+
+            el("message-fiche").textContent =
+                erreur.message;
+
+        } finally {
+
+            operationEnCours = false;
+
+            el("confirmer").disabled = false;
+
+            el("annuler-suppression").disabled = false;
+        }
+
+    });
+
+
+    // ========================================================
+    // FENÊTRE DES MODÈLES
+    // ========================================================
+
+    const onglets = Array.from(
+        document.querySelectorAll(".onglet")
+    );
+
+    const sections = document.querySelectorAll(
+        ".section-onglet"
+    );
+
+
+    function activerOnglet(nom) {
+
+        for (const onglet of onglets) {
+
+            const actif = onglet.dataset.onglet === nom;
+
+            onglet.classList.toggle("actif", actif);
+
+            onglet.setAttribute(
+                "aria-selected",
+                String(actif)
+            );
+
+            onglet.tabIndex = actif ? 0 : -1;
+        }
+
+        for (const section of sections) {
+
+            section.hidden = section.id !== nom;
+
+        }
+
+        document.querySelector(
+            ".contenu-modeles"
+        ).scrollTop = 0;
+    }
+
+
+    el("ouvrir-modeles").addEventListener("click", () => {
+
+        activerOnglet("algorithmes");
+
+        fenetreModeles.showModal();
+
+    });
+
+
+    el("fermer-modeles").addEventListener("click", () => {
+
+        fenetreModeles.close();
+
+    });
+
+
+    el("retour-modeles").addEventListener("click", () => {
+
+        fenetreModeles.close();
+
+    });
+
+
+    onglets.forEach((onglet, index) => {
+
+        onglet.addEventListener("click", () => {
+
+            activerOnglet(onglet.dataset.onglet);
+
+        });
+
+        onglet.addEventListener("keydown", evenement => {
+
+            let prochain = index;
+
+            if (evenement.key === "ArrowRight") {
+
+                prochain = (index + 1) % onglets.length;
+
+            } else if (evenement.key === "ArrowLeft") {
+
+                prochain =
+                    (index - 1 + onglets.length) %
+                    onglets.length;
+
+            } else {
+
+                return;
+            }
+
+            evenement.preventDefault();
+
+            activerOnglet(
+                onglets[prochain].dataset.onglet
+            );
+
+            onglets[prochain].focus();
+
+        });
+
+    });
+
+
+    // ========================================================
+    // INITIALISATION
+    // ========================================================
+
+    async function initialiser() {
+
+        try {
+
+            const provinces = await api("/api/provinces");
+
+            for (const nom of provinces) {
+
+                province.add(new Option(nom, nom));
+
+            }
+
+        } catch (erreur) {
+
+            el("message-provinces").textContent =
+                "Impossible de charger la liste des provinces.";
+
+            el("message-provinces").hidden = false;
+        }
+
+        await lireAdresse();
+
+        if (!rechercheActuelle) {
+
+            try {
+
+                await api("/api/recherche?texte=appartement");
+
+                el("disponibilite").textContent =
+                    "Recherche vectorielle disponible.";
+
+            } catch (erreur) {
+
+                el("disponibilite").textContent =
+                    "Recherche vectorielle momentanément indisponible.";
+
+            }
+
+        }
+    }
+
+
+    initialiser();
+
+</script>
+
+</body>
+</html>

@@ -1,0 +1,1751 @@
+/* =============================================================
+   DEVOIR FAIT PAR :
+   KAMGAING KOUDJOU ARNOLD ULRICH 
+============================================================= */
+
+
+/* =============================================================
+   1. VARIABLES DE COULEURS
+============================================================= */
+
+:root {
+
+    --vert-fonce: #173e32;
+    --vert-principal: #1c4b3c;
+    --vert-secondaire: #32775f;
+    --vert-clair: #e8f4ee;
+
+    --jaune: #f4cf77;
+    --jaune-clair: #ffe09a;
+
+    --fond: #f4f7f5;
+    --blanc: #ffffff;
+
+    --texte: #203a31;
+    --texte-secondaire: #50645c;
+
+    --bordure: #d5e1da;
+
+    --rouge: #ac3434;
+    --rouge-fonce: #852323;
+
+    --ombre: 0 5px 18px rgba(20, 60, 45, 0.08);
+
+}
+
+
+/* =============================================================
+   2. STYLE GÉNÉRAL
+============================================================= */
+
+* {
+    box-sizing: border-box;
+}
+
+[hidden] {
+    display: none !important;
+}
+
+body {
+
+    margin: 0;
+
+    background-color: var(--fond);
+
+    color: var(--texte);
+
+    font-family: Arial, Helvetica, sans-serif;
+
+    font-size: 17px;
+
+    line-height: 1.6;
+
+}
+
+main {
+
+    width: 90%;
+
+    max-width: 1450px;
+
+    margin: 35px auto;
+
+}
+
+h1,
+h2,
+h3,
+h4 {
+
+    color: var(--vert-fonce);
+
+    line-height: 1.3;
+
+}
+
+h1 {
+
+    font-size: clamp(32px, 4vw, 52px);
+
+    margin-top: 0;
+
+    margin-bottom: 26px;
+
+}
+
+h2 {
+
+    font-size: 26px;
+
+    margin-bottom: 20px;
+
+}
+
+h3 {
+
+    font-size: 21px;
+
+}
+
+h4 {
+
+    font-size: 18px;
+
+}
+
+p {
+
+    margin-top: 12px;
+
+    margin-bottom: 12px;
+
+}
+
+a {
+
+    color: var(--vert-principal);
+
+}
+
+a:hover {
+
+    color: var(--vert-secondaire);
+
+}
+
+button,
+input,
+select,
+textarea {
+
+    font: inherit;
+
+}
+
+button,
+.action,
+.agrandir {
+
+    display: inline-flex;
+
+    justify-content: center;
+
+    align-items: center;
+
+    padding: 13px 20px;
+
+    background-color: var(--vert-fonce);
+
+    color: white;
+
+    border: none;
+
+    border-radius: 9px;
+
+    font-weight: bold;
+
+    cursor: pointer;
+
+    text-decoration: none;
+
+    transition:
+        background-color 0.2s ease,
+        transform 0.2s ease;
+
+}
+
+button:hover,
+.action:hover,
+.agrandir:hover {
+
+    background-color: var(--vert-secondaire);
+
+    color: white;
+
+}
+
+button:active {
+
+    transform: scale(0.98);
+
+}
+
+button:disabled {
+
+    opacity: 0.6;
+
+    cursor: not-allowed;
+
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+summary:focus-visible {
+
+    outline: 3px solid #d59a26;
+
+    outline-offset: 4px;
+
+}
+
+
+/* =============================================================
+   3. EN-TÊTE ET NAVIGATION
+============================================================= */
+
+.entete {
+
+    margin-bottom: 20px;
+
+}
+
+.navigation {
+
+    display: flex;
+
+    align-items: center;
+
+    flex-wrap: wrap;
+
+    gap: 15px;
+
+}
+
+.bouton-modeles {
+
+    background-color: var(--jaune);
+
+    color: var(--vert-fonce);
+
+}
+
+.bouton-modeles:hover {
+
+    background-color: var(--jaune-clair);
+
+    color: var(--vert-fonce);
+
+}
+
+
+/* =============================================================
+   4. FORMULAIRE DE RECHERCHE
+============================================================= */
+
+.recherche {
+
+    display: grid;
+
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) auto;
+
+    align-items: end;
+
+    gap: 18px;
+
+    background-color: var(--vert-fonce);
+
+    padding: 28px;
+
+    border-radius: 20px;
+
+    margin-top: 20px;
+
+    margin-bottom: 20px;
+
+}
+
+.recherche label {
+
+    display: block;
+
+    margin-bottom: 8px;
+
+    color: white;
+
+    font-weight: bold;
+
+}
+
+input,
+select,
+textarea {
+
+    display: block;
+
+    width: 100%;
+
+    padding: 13px 15px;
+
+    background-color: white;
+
+    color: var(--texte);
+
+    border: 1px solid #bdcec4;
+
+    border-radius: 8px;
+
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+
+    border-color: var(--vert-secondaire);
+
+}
+
+.bouton-recherche {
+
+    background-color: var(--jaune);
+
+    color: var(--vert-fonce);
+
+    min-height: 54px;
+
+}
+
+.bouton-recherche:hover {
+
+    background-color: var(--jaune-clair);
+
+    color: var(--vert-fonce);
+
+}
+
+#disponibilite {
+
+    color: var(--vert-principal);
+
+    margin: 20px 0;
+
+}
+
+#retour {
+
+    display: inline-block;
+
+    margin-top: 20px;
+
+    margin-bottom: 12px;
+
+    font-weight: bold;
+
+}
+
+#etat {
+
+    margin-bottom: 20px;
+
+}
+
+#relancer {
+
+    margin-bottom: 20px;
+
+}
+
+.erreur {
+
+    color: var(--rouge);
+
+    font-weight: bold;
+
+}
+
+
+/* =============================================================
+   5. RÉSULTATS ET CARTES DES LOGEMENTS
+============================================================= */
+
+.resultats {
+
+    margin-top: 25px;
+
+}
+
+#liste-logements {
+
+    display: grid;
+
+    grid-template-columns:
+        repeat(auto-fill, minmax(min(100%, 290px), 1fr));
+
+    gap: 22px;
+
+    list-style: none;
+
+    padding: 0;
+
+    margin: 0;
+
+}
+
+.carte-logement {
+
+    display: flex;
+
+    flex-direction: column;
+
+    align-items: stretch;
+
+    background-color: white;
+
+    border: 1px solid var(--bordure);
+
+    border-top: 5px solid var(--vert-secondaire);
+
+    border-radius: 16px;
+
+    padding: 25px;
+
+    box-shadow: var(--ombre);
+
+    transition:
+        transform 0.2s ease,
+        box-shadow 0.2s ease;
+
+}
+
+.carte-logement:hover {
+
+    transform: translateY(-4px);
+
+    box-shadow: 0 8px 25px rgba(20, 60, 45, 0.15);
+
+}
+
+.carte-logement h3 {
+
+    font-size: 26px;
+
+    margin-top: 0;
+
+    margin-bottom: 12px;
+
+}
+
+.carte-logement p {
+
+    margin-top: 8px;
+
+    margin-bottom: 15px;
+
+}
+
+.carte-logement button {
+
+    align-self: flex-start;
+
+    margin-top: auto;
+
+}
+
+dl {
+
+    display: grid;
+
+    grid-template-columns: 1fr auto;
+
+    column-gap: 15px;
+
+    row-gap: 12px;
+
+    margin: 18px 0;
+
+}
+
+dt {
+
+    color: var(--texte-secondaire);
+
+}
+
+dd {
+
+    margin: 0;
+
+    text-align: right;
+
+    font-weight: bold;
+
+    overflow-wrap: anywhere;
+
+}
+
+.score {
+
+    padding-top: 15px;
+
+    border-top: 1px solid var(--bordure);
+
+    color: var(--texte-secondaire);
+
+    font-size: 15px;
+
+}
+
+
+/* =============================================================
+   6. FENÊTRES MODALES
+============================================================= */
+
+dialog {
+
+    width: min(92%, 620px);
+
+    max-height: 90vh;
+
+    padding: 30px;
+
+    background-color: white;
+
+    color: var(--texte);
+
+    border: none;
+
+    border-radius: 20px;
+
+    box-shadow: 0 20px 70px rgba(0, 0, 0, 0.25);
+
+    overflow-y: auto;
+
+}
+
+dialog::backdrop {
+
+    background-color: rgba(12, 35, 27, 0.62);
+
+}
+
+dialog h2 {
+
+    margin-top: 0;
+
+}
+
+.actions {
+
+    display: flex;
+
+    flex-wrap: wrap;
+
+    gap: 12px;
+
+    margin-top: 20px;
+
+}
+
+.danger {
+
+    background-color: var(--rouge);
+
+}
+
+.danger:hover {
+
+    background-color: var(--rouge-fonce);
+
+}
+
+.retour-fiche {
+
+    margin-top: 20px;
+
+}
+
+#message-fiche {
+
+    font-weight: bold;
+
+    color: var(--vert-secondaire);
+
+}
+
+#confirmation-suppression {
+
+    background-color: #fff3f3;
+
+    padding: 18px;
+
+    border-left: 5px solid var(--rouge);
+
+    border-radius: 10px;
+
+    margin-top: 20px;
+
+}
+
+
+/* =============================================================
+   7. FORMULAIRE DE MODIFICATION
+============================================================= */
+
+#formulaire-modification {
+
+    margin-top: 25px;
+
+    padding-top: 20px;
+
+    border-top: 1px solid var(--bordure);
+
+}
+
+#formulaire-modification label {
+
+    display: block;
+
+    font-weight: bold;
+
+    margin-bottom: 15px;
+
+}
+
+#formulaire-modification input {
+
+    margin-top: 7px;
+
+    font-weight: normal;
+
+}
+
+
+/* =============================================================
+   8. PAGE DE CRÉATION D'ANNONCE
+============================================================= */
+
+main > form:not(.recherche) {
+
+    background-color: white;
+
+    padding: 28px;
+
+    border: 1px solid var(--bordure);
+
+    border-radius: 16px;
+
+    box-shadow: var(--ombre);
+
+}
+
+main > form:not(.recherche) label {
+
+    display: block;
+
+    margin-bottom: 16px;
+
+    font-weight: bold;
+
+}
+
+main > form:not(.recherche) input,
+main > form:not(.recherche) select,
+main > form:not(.recherche) textarea {
+
+    margin-top: 7px;
+
+}
+
+main > form:not(.recherche) button {
+
+    margin-top: 15px;
+
+}
+
+
+/* =============================================================
+   9. FENÊTRE DES MODÈLES DE PRÉDICTION
+============================================================= */
+
+#fenetre-modeles {
+
+    width: min(94vw, 1200px);
+
+    max-width: 1200px;
+
+    height: min(90vh, 950px);
+
+    max-height: 90vh;
+
+    padding: 0;
+
+    overflow: hidden;
+
+    border-radius: 20px;
+
+}
+
+#fenetre-modeles[open] {
+
+    display: flex;
+
+    flex-direction: column;
+
+}
+
+.entete-modeles {
+
+    display: flex;
+
+    justify-content: space-between;
+
+    align-items: center;
+
+    gap: 20px;
+
+    padding: 25px 30px;
+
+    background-color: var(--vert-fonce);
+
+    flex-shrink: 0;
+
+}
+
+.entete-modeles h2 {
+
+    color: white;
+
+    margin: 0;
+
+    font-size: 28px;
+
+}
+
+.sous-titre {
+
+    color: #d5e9de;
+
+    margin: 5px 0 0;
+
+    font-size: 16px;
+
+}
+
+#fermer-modeles {
+
+    background-color: transparent;
+
+    color: white;
+
+    font-size: 34px;
+
+    line-height: 1;
+
+    padding: 8px 13px;
+
+}
+
+#fermer-modeles:hover {
+
+    background-color: rgba(255, 255, 255, 0.18);
+
+}
+
+
+/* =============================================================
+   10. ONGLETS
+============================================================= */
+
+.onglets {
+
+    display: flex;
+
+    gap: 10px;
+
+    padding: 15px 25px 0;
+
+    background-color: #f1f6f3;
+
+    border-bottom: 1px solid var(--bordure);
+
+    overflow-x: auto;
+
+    flex-shrink: 0;
+
+}
+
+.onglet {
+
+    background-color: transparent;
+
+    color: var(--vert-fonce);
+
+    border-radius: 8px 8px 0 0;
+
+    padding: 13px 23px;
+
+    border-bottom: 4px solid transparent;
+
+    white-space: nowrap;
+
+}
+
+.onglet:hover {
+
+    background-color: #dcece3;
+
+    color: var(--vert-fonce);
+
+}
+
+.onglet.actif {
+
+    background-color: white;
+
+    color: var(--vert-fonce);
+
+    border-bottom-color: var(--vert-secondaire);
+
+}
+
+.contenu-modeles {
+
+    flex: 1;
+
+    min-height: 0;
+
+    overflow-y: auto;
+
+    padding: 30px;
+
+    scroll-behavior: smooth;
+
+}
+
+.section-onglet {
+
+    max-width: 100%;
+
+}
+
+.section-onglet > h3:first-child {
+
+    margin-top: 0;
+
+}
+
+.pied-modeles {
+
+    display: flex;
+
+    justify-content: flex-end;
+
+    padding: 15px 30px;
+
+    border-top: 1px solid var(--bordure);
+
+    background-color: #f8faf9;
+
+    flex-shrink: 0;
+
+}
+
+
+/* =============================================================
+   11. CARACTÉRISTIQUES DES DONNÉES
+============================================================= */
+
+.caracteristiques {
+
+    display: flex;
+
+    flex-wrap: wrap;
+
+    gap: 10px;
+
+    margin: 20px 0;
+
+}
+
+.caracteristiques span {
+
+    padding: 8px 15px;
+
+    background-color: var(--vert-clair);
+
+    color: var(--vert-fonce);
+
+    border-radius: 20px;
+
+    font-size: 15px;
+
+    font-weight: bold;
+
+}
+
+
+/* =============================================================
+   12. STATISTIQUES
+============================================================= */
+
+.statistiques {
+
+    display: grid;
+
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+
+    gap: 15px;
+
+    margin: 25px 0;
+
+}
+
+.statistiques > div {
+
+    display: flex;
+
+    flex-direction: column;
+
+    justify-content: center;
+
+    align-items: center;
+
+    text-align: center;
+
+    background-color: #f0f7f3;
+
+    border: 1px solid #d9e9df;
+
+    border-radius: 13px;
+
+    padding: 20px 12px;
+
+}
+
+.statistiques strong {
+
+    color: var(--vert-fonce);
+
+    font-size: 25px;
+
+    margin-bottom: 6px;
+
+    overflow-wrap: anywhere;
+
+}
+
+.statistiques span {
+
+    color: var(--texte-secondaire);
+
+    font-size: 14px;
+
+}
+
+
+/* =============================================================
+   13. PRÉSENTATION DES ALGORITHMES
+============================================================= */
+
+.algorithme {
+
+    margin-bottom: 18px;
+
+    background-color: white;
+
+    border: 1px solid var(--bordure);
+
+    border-radius: 12px;
+
+    overflow: hidden;
+
+}
+
+.algorithme summary {
+
+    background-color: #eaf3ed;
+
+    color: var(--vert-fonce);
+
+    font-size: 19px;
+
+    font-weight: bold;
+
+    padding: 18px 22px;
+
+    cursor: pointer;
+
+}
+
+.algorithme summary:hover {
+
+    background-color: #dcece3;
+
+}
+
+.algorithme[open] summary {
+
+    background-color: var(--vert-fonce);
+
+    color: white;
+
+}
+
+.description-algorithme {
+
+    padding: 22px;
+
+}
+
+.description-algorithme h4 {
+
+    margin-top: 22px;
+
+    margin-bottom: 10px;
+
+}
+
+.description-algorithme h4:first-child {
+
+    margin-top: 0;
+
+}
+
+.description-algorithme ul {
+
+    padding-left: 25px;
+
+}
+
+.description-algorithme li {
+
+    margin-bottom: 9px;
+
+}
+
+
+/* =============================================================
+   14. FORMULES MATHÉMATIQUES
+============================================================= */
+
+.formule {
+
+    display: block;
+
+    text-align: center;
+
+    padding: 22px;
+
+    margin: 18px 0;
+
+    background-color: #f5f8f6;
+
+    border: 1px solid #d9e6df;
+
+    border-left: 5px solid var(--vert-secondaire);
+
+    border-radius: 10px;
+
+    color: var(--vert-fonce);
+
+    font-family: Georgia, "Times New Roman", serif;
+
+    font-size: 24px;
+
+    overflow-x: auto;
+
+}
+
+.formule math {
+
+    font-size: 28px;
+
+    margin: 5px auto;
+
+}
+
+
+/* =============================================================
+   15. ARCHITECTURE DU RÉSEAU DE NEURONES
+============================================================= */
+
+.architecture {
+
+    display: flex;
+
+    justify-content: center;
+
+    align-items: center;
+
+    flex-wrap: wrap;
+
+    gap: 15px;
+
+    margin: 25px 0;
+
+}
+
+.architecture > div {
+
+    display: flex;
+
+    flex-direction: column;
+
+    align-items: center;
+
+    justify-content: center;
+
+    min-width: 120px;
+
+    padding: 20px;
+
+    background-color: var(--vert-fonce);
+
+    color: white;
+
+    border-radius: 12px;
+
+}
+
+.architecture strong {
+
+    font-size: 28px;
+
+    color: var(--jaune);
+
+}
+
+.architecture div span {
+
+    font-size: 14px;
+
+}
+
+.fleche {
+
+    font-size: 30px;
+
+    color: var(--vert-secondaire);
+
+    font-weight: bold;
+
+}
+
+
+/* =============================================================
+   16. TABLEAUX DE COMPARAISON
+============================================================= */
+
+.tableau-conteneur {
+
+    width: 100%;
+
+    overflow-x: auto;
+
+    margin-bottom: 30px;
+
+    border: 1px solid var(--bordure);
+
+    border-radius: 12px;
+
+}
+
+.tableau-modeles {
+
+    width: 100%;
+
+    border-collapse: collapse;
+
+    background-color: white;
+
+    text-align: left;
+
+}
+
+.tableau-modeles th {
+
+    padding: 16px;
+
+    background-color: var(--vert-fonce);
+
+    color: white;
+
+    font-size: 16px;
+
+    white-space: nowrap;
+
+}
+
+.tableau-modeles td {
+
+    padding: 15px 16px;
+
+    border-bottom: 1px solid var(--bordure);
+
+    white-space: nowrap;
+
+}
+
+.tableau-modeles tbody tr:nth-child(even) {
+
+    background-color: #f5f8f6;
+
+}
+
+.tableau-modeles tbody tr:hover {
+
+    background-color: #e5f1ea;
+
+}
+
+.tableau-modeles tbody tr.meilleur {
+
+    background-color: #d9f0e1;
+
+    color: var(--vert-fonce);
+
+    font-weight: bold;
+
+}
+
+.tableau-modeles tbody tr:last-child td {
+
+    border-bottom: none;
+
+}
+
+
+/* =============================================================
+   17. GRAPHIQUES
+============================================================= */
+
+.graphique {
+
+    background-color: white;
+
+    border: 1px solid var(--bordure);
+
+    border-radius: 16px;
+
+    padding: 25px;
+
+    margin-top: 25px;
+
+    margin-bottom: 30px;
+
+    box-shadow: var(--ombre);
+
+}
+
+.graphique h3 {
+
+    margin-top: 0;
+
+    margin-bottom: 18px;
+
+    color: var(--vert-fonce);
+
+    font-size: 22px;
+
+}
+
+.graphique img {
+
+    display: block;
+
+    width: 100%;
+
+    max-width: 100%;
+
+    height: auto;
+
+    margin: 22px auto;
+
+    border: 1px solid #e4ece7;
+
+    border-radius: 12px;
+
+    background-color: white;
+
+}
+
+.agrandir {
+
+    margin-top: 8px;
+
+    font-size: 15px;
+
+}
+
+
+/* =============================================================
+   18. INTERPRÉTATION DES GRAPHIQUES
+============================================================= */
+
+.interpretation {
+
+    background-color: #f0f7f4;
+
+    border-left: 5px solid #236b57;
+
+    border-radius: 10px;
+
+    padding: 20px 25px;
+
+    margin: 20px 0;
+
+    line-height: 1.7;
+
+    color: #243e36;
+
+}
+
+.interpretation h4 {
+
+    color: #173f32;
+
+    font-size: 18px;
+
+    margin-top: 20px;
+
+    margin-bottom: 10px;
+
+}
+
+.interpretation h4:first-child {
+
+    margin-top: 0;
+
+}
+
+.interpretation ul {
+
+    padding-left: 22px;
+
+}
+
+.interpretation li {
+
+    margin-bottom: 10px;
+
+}
+
+.interpretation p {
+
+    margin-bottom: 12px;
+
+}
+
+.interpretation strong {
+
+    color: #175c49;
+
+}
+
+.interpretation p:last-child {
+
+    margin-bottom: 0;
+
+}
+
+
+/* =============================================================
+   19. COURBES DU RÉSEAU DE NEURONES
+============================================================= */
+
+#graphique-mlp {
+
+    border-top: 5px solid var(--vert-secondaire);
+
+}
+
+.statistiques-mlp {
+
+    margin-top: 25px;
+
+    margin-bottom: 25px;
+
+}
+
+.statistiques-mlp > div:first-child {
+
+    background-color: #fff5db;
+
+    border-color: #f0d58a;
+
+}
+
+.statistiques-mlp > div:nth-child(2) {
+
+    background-color: #dff1e7;
+
+    border-color: #a9d4bb;
+
+}
+
+.interpretation .bleu {
+
+    color: #205da8;
+
+}
+
+.interpretation .orange {
+
+    color: #ad4908;
+
+}
+
+.interpretation .vert {
+
+    color: #145843;
+
+}
+
+
+/* =============================================================
+   20. TABLETTES
+============================================================= */
+
+@media screen and (max-width: 900px) {
+
+    main {
+
+        width: 94%;
+
+    }
+
+    .recherche {
+
+        grid-template-columns: 1fr 1fr;
+
+    }
+
+    .champ-recherche {
+
+        grid-column: 1 / -1;
+
+    }
+
+    .statistiques {
+
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+
+    }
+
+    .architecture {
+
+        gap: 10px;
+
+    }
+
+    .architecture > div {
+
+        min-width: 95px;
+
+        padding: 15px;
+
+    }
+
+    .contenu-modeles {
+
+        padding: 22px;
+
+    }
+
+    .graphique {
+
+        padding: 18px;
+
+    }
+
+}
+
+
+/* =============================================================
+   21. TÉLÉPHONES
+============================================================= */
+
+@media screen and (max-width: 600px) {
+
+    body {
+
+        font-size: 15px;
+
+    }
+
+    main {
+
+        width: 94%;
+
+        margin-top: 20px;
+
+    }
+
+    h1 {
+
+        font-size: 31px;
+
+    }
+
+    h2 {
+
+        font-size: 22px;
+
+    }
+
+    h3 {
+
+        font-size: 18px;
+
+    }
+
+    .navigation {
+
+        flex-direction: column;
+
+        align-items: stretch;
+
+    }
+
+    .navigation button,
+    .navigation a {
+
+        width: 100%;
+
+    }
+
+    .recherche {
+
+        grid-template-columns: 1fr;
+
+        padding: 18px;
+
+        gap: 15px;
+
+    }
+
+    .champ-recherche {
+
+        grid-column: auto;
+
+    }
+
+    .bouton-recherche {
+
+        width: 100%;
+
+    }
+
+    #liste-logements {
+
+        grid-template-columns: 1fr;
+
+    }
+
+    .carte-logement {
+
+        padding: 20px;
+
+    }
+
+    dialog {
+
+        padding: 20px;
+
+    }
+
+    .actions {
+
+        flex-direction: column;
+
+    }
+
+    .actions button {
+
+        width: 100%;
+
+    }
+
+    #fenetre-modeles {
+
+        width: 97vw;
+
+        max-width: 97vw;
+
+        height: 95vh;
+
+        max-height: 95vh;
+
+        padding: 0;
+
+    }
+
+    .entete-modeles {
+
+        padding: 15px;
+
+    }
+
+    .entete-modeles h2 {
+
+        font-size: 20px;
+
+    }
+
+    .sous-titre {
+
+        font-size: 13px;
+
+    }
+
+    .onglets {
+
+        gap: 5px;
+
+        padding: 10px 8px 0;
+
+    }
+
+    .onglet {
+
+        font-size: 14px;
+
+        padding: 12px 13px;
+
+    }
+
+    .contenu-modeles {
+
+        padding: 14px;
+
+    }
+
+    .statistiques {
+
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+
+        gap: 10px;
+
+    }
+
+    .statistiques > div {
+
+        padding: 14px 8px;
+
+    }
+
+    .statistiques strong {
+
+        font-size: 19px;
+
+    }
+
+    .statistiques span {
+
+        font-size: 12px;
+
+    }
+
+    .algorithme summary {
+
+        font-size: 16px;
+
+        padding: 15px;
+
+    }
+
+    .description-algorithme {
+
+        padding: 15px;
+
+    }
+
+    .architecture {
+
+        flex-direction: column;
+
+    }
+
+    .architecture > div {
+
+        width: 100%;
+
+    }
+
+    .fleche {
+
+        transform: rotate(90deg);
+
+    }
+
+    .formule {
+
+        padding: 15px;
+
+        font-size: 18px;
+
+    }
+
+    .formule math {
+
+        font-size: 22px;
+
+    }
+
+    .tableau-modeles th,
+    .tableau-modeles td {
+
+        padding: 12px;
+
+        font-size: 14px;
+
+    }
+
+    .graphique {
+
+        padding: 13px;
+
+    }
+
+    .graphique h3 {
+
+        font-size: 18px;
+
+    }
+
+    .interpretation {
+
+        padding: 15px;
+
+    }
+
+    .interpretation h4 {
+
+        font-size: 16px;
+
+    }
+
+    .agrandir {
+
+        width: 100%;
+
+    }
+
+    .pied-modeles {
+
+        padding: 12px 15px;
+
+    }
+
+}

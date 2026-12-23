@@ -1,0 +1,226 @@
+<!-- =============================================================================================
+DEVOIR FAIT PAR :
+KAMGAING KOUDJOU ARNOLD ULRICH 
+============================================================================================= -->
+
+<!DOCTYPE html>
+<html lang="fr-CA">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Créer une annonce</title>
+    <link rel="stylesheet" href="/public/style.css">
+    <style>
+        * { box-sizing: border-box; }
+        [hidden] { display: none !important; }
+        body {
+            margin: 0; color: #19382f; background: #f5f7f4;
+            font: 1rem/1.5 system-ui, sans-serif;
+        }
+        main { max-width: 1180px; margin: 2rem auto; padding: 0 1rem; }
+        h1 { font-size: clamp(2rem, 4vw, 3.4rem); }
+        a { color: #174336; }
+        #form-annonce {
+            display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 1rem; padding: 1.5rem; border-radius: 1rem;
+            background: #183f34; color: white;
+        }
+        label { display: grid; gap: .4rem; font-weight: 600; }
+        input, select, button { font: inherit; }
+        input, select {
+            width: 100%; min-width: 0; padding: .7rem;
+            border: 1px solid #aab9b2; border-radius: .5rem;
+        }
+        button {
+            width: fit-content; padding: .7rem 1rem; border: 0;
+            border-radius: .5rem; cursor: pointer; font-weight: 650;
+            color: white; background: #183f34;
+        }
+        #verifier { background: #f4ce77; color: #292316; }
+        button:disabled { opacity: .65; cursor: wait; }
+        #similaires {
+            padding: 0; list-style: none; display: grid; gap: 1rem;
+            grid-template-columns: repeat(auto-fit, minmax(min(100%, 270px), 1fr));
+        }
+        #similaires li {
+            background: white; border: 1px solid #cad3cd;
+            border-top: 4px solid #38755e; border-radius: .8rem; padding: 1rem;
+        }
+        #similaires h3 { margin: 0; }
+        @media (max-width: 680px) {
+            #form-annonce { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+<main>
+    <a href="/">← Retour à la recherche</a>
+    <h1>Créer une annonce</h1>
+    <p>Décris le logement pour vérifier si une annonce similaire existe déjà.</p>
+
+    <form id="form-annonce">
+        <label>Type de logement
+            <input name="type" placeholder="Ex. : appartement" required>
+        </label>
+
+        <label>Ville
+            <input name="city" placeholder="Ex. : Montréal" required>
+        </label>
+
+        <label>Province ou territoire
+            <select name="province" id="province" required>
+                <option value="">Choisir une province ou un territoire</option>
+            </select>
+        </label>
+
+        <label>Loyer mensuel ($ CA)
+            <input name="price" type="number" min="0.01" step="0.01" required>
+        </label>
+
+        <label>Nombre de chambres (0 pour un studio)
+            <input name="beds" type="number" min="0" step="1" required>
+        </label>
+
+        <label>Nombre de salles de bains
+            <input name="baths" type="number" min="0" step="0.5" required>
+        </label>
+
+        <button id="verifier" type="submit">Vérifier les annonces similaires</button>
+    </form>
+
+    <p id="etat" role="status"></p>
+
+    <section id="resultats" hidden>
+        <h2>Annonces similaires</h2>
+        <p id="explication"></p>
+        <ul id="similaires"></ul>
+        <button id="creer" type="button">Créer une annonce</button>
+    </section>
+</main>
+
+<script>
+    const form = document.getElementById("form-annonce");
+    const etat = document.getElementById("etat");
+    const resultats = document.getElementById("resultats");
+    const liste = document.getElementById("similaires");
+    const creer = document.getElementById("creer");
+    const verifier = document.getElementById("verifier");
+
+    let jeton = null;
+    let revision = 0;
+
+    async function api(url, corps) {
+        const options = corps === undefined ? {} : {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(corps)
+        };
+
+        const reponse = await fetch(url, options);
+        const donnees = await reponse.json();
+        if (!reponse.ok) throw new Error(donnees.message || "Opération impossible.");
+        return donnees;
+    }
+
+    function element(balise, contenu) {
+        const noeud = document.createElement(balise);
+        noeud.textContent = contenu;
+        return noeud;
+    }
+
+    function carte(annonce) {
+        const li = document.createElement("li");
+
+        const prix = annonce.price == null
+            ? "Prix non renseigné"
+            : `${Number(annonce.price).toLocaleString("fr-CA")} $`;
+
+        const similarite = typeof annonce.score === "number"
+            ? annonce.score.toLocaleString("fr-CA", {
+                minimumFractionDigits: 4, maximumFractionDigits: 4
+            })
+            : "Non renseigné";
+
+        li.append(
+            element("h3", prix),
+            element("p", `${annonce.type ?? "Logement"} à ${annonce.city ?? "Ville non renseignée"}`),
+            element("p", `Chambres : ${annonce.beds ?? "Non renseigné"} · Salles de bains : ${annonce.baths ?? "Non renseigné"}`),
+            element("p", `Score de similarité : ${similarite}`)
+        );
+        return li;
+    }
+
+    form.addEventListener("input", () => {
+        ++revision;
+        jeton = null;
+        resultats.hidden = true;
+        etat.textContent = "";
+        verifier.disabled = false;
+    });
+
+    form.addEventListener("submit", async evenement => {
+        evenement.preventDefault();
+        const demande = ++revision;
+        const saisie = Object.fromEntries(new FormData(form));
+
+        jeton = null;
+        resultats.hidden = true;
+        verifier.disabled = true;
+        etat.textContent = "Vérification en cours…";
+
+        try {
+            const donnees = await api("/api/annonces/verifier", saisie);
+            if (demande !== revision) return;
+
+            jeton = donnees.jeton;
+            liste.replaceChildren(...donnees.annonces.map(carte));
+            document.getElementById("explication").textContent = donnees.annonces.length
+                ? "Compare les annonces proposées avec ta fiche avant de créer."
+                : "Aucune annonce similaire trouvée. Tu peux créer ta fiche.";
+
+            resultats.hidden = false;
+            creer.disabled = false;
+            etat.textContent = "Vérification terminée.";
+        } catch (erreur) {
+            if (demande === revision) etat.textContent = erreur.message;
+        } finally {
+            if (demande === revision) verifier.disabled = false;
+        }
+    });
+
+    creer.addEventListener("click", async () => {
+        if (!jeton || creer.disabled) return;
+
+        creer.disabled = true;
+        const controles = Array.from(form.elements);
+        for (const controle of controles) controle.disabled = true;
+
+        try {
+            const donnees = await api("/api/annonces", { jeton });
+            jeton = null;
+            resultats.hidden = true;
+            etat.textContent =
+                `${donnees.message} Vecteur enregistré : ${donnees.dimensions} valeurs.`;
+            form.reset();
+        } catch (erreur) {
+            etat.textContent = erreur.message;
+        } finally {
+            for (const controle of controles) controle.disabled = false;
+            creer.disabled = !jeton;
+        }
+    });
+
+    async function chargerProvinces() {
+        try {
+            const provinces = await api("/api/provinces");
+            const select = document.getElementById("province");
+            for (const nom of provinces) select.add(new Option(nom, nom));
+        } catch (erreur) {
+            etat.textContent = "Impossible de charger les provinces. Recharge la page.";
+        }
+    }
+
+    chargerProvinces();
+</script>
+</body>
+</html>
